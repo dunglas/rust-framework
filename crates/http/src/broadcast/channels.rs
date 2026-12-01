@@ -92,7 +92,9 @@ struct Route {
 /// whose model has no row or whose capture doesn't parse.
 ///
 /// The endpoint accepts `socket_id` and `channel_name` as form fields or JSON. It returns a `400`
-/// for a malformed channel name or socket ID before any handler runs. The server builds and signs
+/// for a malformed channel name or socket ID before any handler runs. With a Mercure connection,
+/// it instead accepts a `channel_names` list of 1 to 100 channels, runs each channel's handler,
+/// marks the denied channels in its response, and grants the others in the hub's cookie. The server builds and signs
 /// each response and sends it with `Cache-Control: no-store, private`, so member data that the
 /// client submits can't change the response. Authorization requests keep the session's flash
 /// data for the next page.
@@ -158,7 +160,7 @@ impl Channels {
 
     /// Authorizes subscriptions to presence channels that match `pattern`. The handler returns
     /// `Option<Member>` or `laravel::Result<Option<Member>>`. Return the [`Member`] that joins, or
-    /// `None` to deny the subscription. Reverb tracks who is subscribed. Handlers take the same
+    /// `None` to deny the subscription. Reverb or the Mercure hub tracks who is subscribed. Handlers take the same
     /// extractors as [`private`](Self::private) handlers.
     ///
     /// # Panics
